@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InfoKampus UNPER — Portal Informasi & Pengumuman Terpusat</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        unper: {
+                            primary: '#0F4C3A', // Deep Emerald (Identitas Kampus UNPER)
+                            hover: '#0B3A2C',
+                            light: '#E6F2EE',
+                            accent: '#D97706',  // Amber / Gold
+                            accentLight: '#FEF3C7'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- React & Babel Frameworks -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useRef } = React;
+
+        // Data Mock Pengumuman Kampus (5 data awal dari desain pengguna)
+        const MOCK_ANNOUNCEMENTS = [
+            {
+                id: 1,
+                title: "Beasiswa Unggulan Bank Indonesia 2026 - Kuota Tambahan Fakultas Teknik & MIPA",
+                category: "Beasiswa",
+                faculty: "Direktorat Kemahasiswaan",
+                isVerified: true,
+                badgeText: "Resmi Kemahasiswaan",
+                datePosted: "2026-10-24",
+                eventDate: "2026-11-15",
+                location: "Aula Barat Kampus Pusat & Online via Zoom",
+                deadline: "2026-11-10",
+                isUrgent: true,
+                summary: "Pendaftaran beasiswa tunjangan pendidikan dan pelatihan kepemimpinan Generasi Baru Indonesia (GenBI) periode semester genap.",
+                description: `Program Beasiswa Bank Indonesia 2026 memberikan tunjangan uang saku sebesar Rp 1.500.000/bulan beserta program pembinaan kepemimpinan berkala.
+
+Syarat & Ketentuan:
+1. Mahasiswa aktif minimal Semester 3 dan maksimal Semester 6.
+2. IPK Minimal 3.25 (skala 4.00).
+3. Melampirkan Surat Keterangan Tidak Mampu (SKTM) atau Slip Gaji Orang Tua.
+4. Membuat Motivation Letter dalam bahasa Indonesia (max 500 kata).
+
+Dokumen Pendukung:
+- Form Pendaftaran BI (Format PDF)
+- Transkrip Nilai Legalisir
+- KTP & Kartu Tanda Mahasiswa (KTM)
+
+Kontak Panitia: kemahasiswaan@unper.ac.id / WA: 0812-3456-7890`,
+                linkCalendar: "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Deadline+Beasiswa+Bank+Indonesia&dates=20261110T235900Z/20261110T235900Z&details=Pengumpulan+berkas+terakhir+Beasiswa+BI",
+                views: 1420
+            },
+            {
+                id: 2,
+                title: "National Student Hackathon 2026 - Tema Smart Campus & AI Innovation",
+                category: "Lomba",
+                faculty: "Fakultas Ilmu Komputer",
+                isVerified: true,
+                badgeText: "Resmi Fasilkom",
+                datePosted: "2026-10-25",
+                eventDate: "2026-11-20",
+                location: "Gedung Auditorium Terpadu Lantai 3",
+                deadline: "2026-11-12",
+                isUrgent: false,
+                summary: "Kompetisi pemrograman 24 jam tingkat nasional dengan total hadiah Rp 50 Juta rupiah dan kesempatan inkubasi startup.",
+                description: `Fakultas Ilmu Komputer mempersembahkan Hackathon Nasional 2026. Tantang diri Anda menciptakan solusi berbasis Kecerdasan Buatan untuk memecahkan masalah efisiensi operasional kampus.
+
+Kategori Lomba:
+- AI for Campus Sustainability
+- Smart Learning Experience
+- Mobile Infrastructure Optimization
+
+Fasilitas Peserta:
+- E-Sertifikat Nasional
+- Konsumsi 3x & Free-flow Coffee
+- Mentoring dari Lead Engineer Industri Tech Terkemuka`,
+                linkCalendar: "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Hackathon+Kampus+2026&dates=20261120T080000Z/20261120T170000Z",
+                views: 890
+            },
+            {
+                id: 3,
+                title: "Rekrutmen Magang Bersertifikat (MBKM) Batch 7 di BUMN & Tech Unicorn",
+                category: "Magang & Karir",
+                faculty: "Pusat Karir & Alumni",
+                isVerified: true,
+                badgeText: "Resmi Career Center",
+                datePosted: "2026-10-22",
+                eventDate: "2026-12-01",
+                location: "Hybrid (Kantor Mitra / WFH)",
+                deadline: "2026-11-05",
+                isUrgent: true,
+                summary: "Peluang magang 1 semester dikonversi 20 SKS lengkap dengan uang saku standar industri nasional.",
+                description: `Pusat Karir Kampus membuka pendaftaran seleksi Magang Industri Terintegrasi. Terbuka untuk seluruh program studi S1/D4 tingkat akhir.
+
+Posisi Tersedia:
+- Business Analyst Intern
+- Software Engineer Intern
+- Digital Marketing Associate
+- Human Capital Specialist
+
+Persiapkan CV ATS-Friendly Anda dan Surat Rekomendasi Fakultas.`,
+                linkCalendar: "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Deadline+Magang+MBKM&dates=20261105T235900Z/20261105T235900Z",
+                views: 2150
+            },
+            {
+                id: 4,
+                title: "Jadwal Pemeliharaan Server Portal Akademik SIAKAD & Sistem UTS",
+                category: "Info Kampus",
+                faculty: "BPTIK Pusat",
+                isVerified: true,
+                badgeText: "Resmi BPTIK",
+                datePosted: "2026-10-26",
+                eventDate: "2026-10-28",
+                location: "Sistem Online SIAKAD",
+                deadline: "2026-10-28",
+                isUrgent: true,
+                summary: "Diberitahukan kepada seluruh mahasiswa bahwa portal SIAKAD tidak dapat diakses sementara karena pemeliharaan rutin.",
+                description: `Pemeliharaan server berkala akan dilaksanakan pada hari Rabu, 28 Oktober 2026 pukul 22.00 WIB s.d. Kamis, 29 Oktober 2026 pukul 04.00 WIB.
+
+Selama rentang waktu tersebut, pengisian KPRS, pengunduhan Kartu Ujian, dan penginputan nilai akan dinonaktifkan sementara. Mohon selesaikan pengunduhan berkas sebelum jadwal yang ditentukan.`,
+                linkCalendar: "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Maintenance+SIAKAD&dates=20261028T220000Z/20261029T040000Z",
+                views: 3100
+            },
+            {
+                id: 5,
+                title: "Ditemukan Dompet Cokelat & Jam Tangan di Perpustakaan Lantai 2",
+                category: "Informasi Kehilangan",
+                faculty: "Logistik & Keamanan",
+                isVerified: true,
+                badgeText: "Resmi Keamanan Kampus",
+                datePosted: "2026-10-26",
+                eventDate: "2026-10-26",
+                location: "Pos Satpam Gedung Rektorat",
+                deadline: "2026-11-02",
+                isUrgent: false,
+                summary: "Barang temuan berupa dompet merk Eiger berisi STNK dan KTM atas nama Rian P. serta jam tangan digital.",
+                description: `Bagi mahasiswa yang merasa kehilangan barang tersebut dapat mengambilnya di Pos Keamanan Pusat (Gedung Rektorat Lantai 1) dengan membawa bukti identitas pendukung atau verifikasi ciri fisik barang.
+
+Jam Operasional Pengambilan: 08.00 - 16.00 WIB.`,
+                linkCalendar: "",
+                views: 450
+            }
+        ];
+
+        // Helper Render Ikon Lucide
+        const Icon = ({ name, className = "w-4 h-4" }) => {
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [name, className]);
+            return <i data-lucide={name} className={className}></i>;
+        };
+
+        // Komponen Utama Aplikasi
+        function App() {
+            const [darkMode, setDarkMode] = useState(false);
+            const [selectedCategory, setSelectedCategory] = useState("Semua");
+            const [searchQuery, setSearchQuery] = useState("");
+            const [selectedFaculty, setSelectedFaculty] = useState("Semua");
+            const [selectedDetail, setSelectedDetail] = useState(null);
+            const [showNotificationCenter, setShowNotificationCenter] = useState(false);
+            const [mySavedCalendar, setMySavedCalendar] = useState([]);
+            const [activeTab, setActiveTab] = useState("home"); // "home" atau "calendar"
+            const [toastMessage, setToastMessage] = useState("");
+
+            // State Notifikasi
+            const [notifications, setNotifications] = useState([
+                { id: 1, title: "Beasiswa BI 2026 telah dibuka!", time: "10 menit lalu", unread: true },
+                { id: 2, title: "Penting: Jadwal Maintenance SIAKAD", time: "1 jam lalu", unread: true },
+                { id: 3, title: "Pengumuman Hasil Seleksi Lomba Hackathon", time: "1 hari lalu", unread: false }
+            ]);
+
+            // Sinkronisasi class 'dark' di elemen <html>
+            useEffect(() => {
+                const rootHtml = document.documentElement;
+                if (darkMode) {
+                    rootHtml.classList.add('dark');
+                } else {
+                    rootHtml.classList.remove('dark');
+                }
+                if (window.lucide) window.lucide.createIcons();
+            }, [darkMode]);
+
+            const unreadCount = notifications.filter(n => n.unread).length;
+
+            // Tampilkan toast sementara
+            const triggerToast = (msg) => {
+                setToastMessage(msg);
+                setTimeout(() => setToastMessage(""), 3000);
+            };
+
+            // Simpan / hapus dari Kalender Saya
+            const toggleSaveCalendar = (item) => {
+                if (mySavedCalendar.some(c => c.id === item.id)) {
+                    setMySavedCalendar(mySavedCalendar.filter(c => c.id !== item.id));
+                    triggerToast("Dihapus dari Kalender Saya");
+                } else {
+                    setMySavedCalendar([...mySavedCalendar, item]);
+                    triggerToast("Berhasil disimpan ke Kalender Saya!");
+                }
+            };
+
+            // Filter data pengumuman
+            const filteredAnnouncements = useMemo(() => {
+                return MOCK_ANNOUNCEMENTS.filter(item => {
+                    const matchCategory = selectedCategory === "Semua" || item.category === selectedCategory;
+                    const matchFaculty = selectedFaculty === "Semua" || item.faculty.includes(selectedFaculty);
+                    const matchSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                        item.summary.toLowerCase().includes(searchQuery.toLowerCase());
+                    return matchCategory && matchFaculty && matchSearch;
+                });
+            }, [selectedCategory, selectedFaculty, searchQuery]);
+
+            const categories = ["Semua", "Beasiswa", "Magang & Karir", "Lomba", "Info Kampus", "Informasi Kehilangan"];
+
+            return (
+                <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200">
+                    
+                    {/* TOAST NOTIFICATION */}
+                    {toastMessage && (
+                        <div className="fixed bottom-5 right-5 z-50 bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700/50 flex items-center gap-2.5 text-sm font-medium">
+                            <Icon name="check-circle-2" className="w-4 h-4 text-emerald-400 shrink-0" />
+                            <span>{toastMessage}</span>
+                        </div>
+                    )}
+
+                    {/* TOP NAVBAR (60% preferensi responden: navigasi atas, ringkas & profesional) */}
+                    <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex items-center justify-between h-16 gap-3">
+                                
+                                {/* Logo & Brand UNPER */}
+                                <button
+                                    onClick={() => { setActiveTab("home"); setSelectedCategory("Semua"); }}
+                                    className="flex items-center gap-2.5 text-left shrink-0 focus:outline-none"
+                                >
+                                    <div className="w-9 h-9 rounded-xl bg-unper-primary text-white flex items-center justify-center shadow-sm">
+                                        <Icon name="graduation-cap" className="w-5 h-5" />
+                                    </div>
+                                    <div>
+                                        <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white block leading-none">
+                                            InfoKampus <span className="text-unper-primary dark:text-emerald-400">UNPER</span>
+                                        </span>
+                                        <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium hidden sm:block mt-0.5">
+                                            Universitas Perjuangan Tasikmalaya
+                                        </span>
+                                    </div>
+                                </button>
+
+                                {/* Navigation Links + Action Controls */}
+                                <nav className="flex items-center gap-1.5 sm:gap-2">
+                                    {/* Tab Beranda */}
+                                    <button
+                                        onClick={() => setActiveTab("home")}
+                                        className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 ${
+                                            activeTab === "home"
+                                                ? "bg-unper-light text-unper-primary dark:bg-emerald-950/60 dark:text-emerald-300"
+                                                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                        }`}
+                                    >
+                                        <Icon name="home" className="w-4 h-4" />
+                                        <span className="hidden sm:inline">Beranda</span>
+                                    </button>
+
+                                    {/* Tab Kalender Saya */}
+                                    <button
+                                        onClick={() => setActiveTab("calendar")}
+                                        className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 ${
+                                            activeTab === "calendar"
+                                                ? "bg-unper-light text-unper-primary dark:bg-emerald-950/60 dark:text-emerald-300"
+                                                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                        }`}
+                                    >
+                                        <Icon name="calendar" className="w-4 h-4" />
+                                        <span className="hidden sm:inline">Kalender Saya</span>
+                                        {mySavedCalendar.length > 0 && (
+                                            <span className="bg-unper-primary text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
+                                                {mySavedCalendar.length}
+                                            </span>
+                                        )}
+                                    </button>
+
+                                    {/* Divider */}
+                                    <div className="h-5 w-px bg-slate-200 dark:bg-slate-700 mx-1 hidden sm:block"></div>
+
+                                    {/* Light / Dark Mode Toggle (60% responden menginginkan keduanya) */}
+                                    <button
+                                        onClick={() => setDarkMode(!darkMode)}
+                                        className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all"
+                                        title={darkMode ? "Ubah ke Mode Terang" : "Ubah ke Mode Gelap"}
+                                        aria-label="Toggle Light/Dark Mode"
+                                    >
+                                        <Icon name={darkMode ? "sun" : "moon"} className="w-4 h-4 text-unper-accent dark:text-amber-400" />
+                                    </button>
+
+                                    {/* Lonceng Pusat Notifikasi */}
+                                    <div className="relative">
+                                        <button
+                                            onClick={() => setShowNotificationCenter(!showNotificationCenter)}
+                                            className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 relative transition-all"
+                                            title="Pusat Notifikasi"
+                                            aria-label="Notifikasi"
+                                        >
+                                            <Icon name="bell" className="w-4 h-4" />
+                                            {unreadCount > 0 && (
+                                                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white dark:ring-slate-900"></span>
+                                            )}
+                                        </button>
+
+                                        {/* Dropdown Notification Center */}
+                                        {showNotificationCenter && (
+                                            <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 py-2 z-50">
+                                                <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                                                    <h3 className="font-semibold text-xs text-slate-900 dark:text-white flex items-center gap-1.5">
+                                                        <Icon name="bell-ring" className="w-3.5 h-3.5 text-unper-primary dark:text-emerald-400" />
+                                                        Notifikasi Terbaru
+                                                    </h3>
+                                                    <button
+                                                        onClick={() => setNotifications(notifications.map(n => ({ ...n, unread: false })))}
+                                                        className="text-[11px] font-medium text-unper-primary dark:text-emerald-400 hover:underline"
+                                                    >
+                                                        Tandai dibaca
+                                                    </button>
+                                                </div>
+                                                <div className="max-h-64 overflow-y-auto custom-scrollbar divide-y divide-slate-100 dark:divide-slate-800/80">
+                                                    {notifications.map(n => (
+                                                        <div key={n.id} className={`px-4 py-3 text-xs transition ${n.unread ? 'bg-unper-light/40 dark:bg-emerald-950/30' : ''}`}>
+                                                            <div className="flex items-start justify-between gap-2">
+                                                                <p className="font-medium text-slate-800 dark:text-slate-100 leading-snug">{n.title}</p>
+                                                                {n.unread && <span className="w-1.5 h-1.5 rounded-full bg-unper-accent shrink-0 mt-1"></span>}
+                                                            </div>
+                                                            <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-1 block">{n.time}</span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </nav>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* KONTEN UTAMA */}
+                    {activeTab === "home" ? (
+                        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1 w-full">
+                            
+                            {/* Page Title Minimalis (Tanpa Hero Banner Berlebihan) */}
+                            <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                                <div>
+                                    <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                                        Pusat Pengumuman Kampus
+                                    </h1>
+                                    <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                                        Informasi resmi dan terverifikasi dari fakultas, BPTIK, dan kemahasiswaan UNPER.
+                                    </p>
+                                </div>
+                                <div className="inline-flex items-center gap-1.5 text-xs font-medium text-unper-primary dark:text-emerald-300 bg-unper-light dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-800/70 px-3 py-1.5 rounded-full self-start sm:self-auto">
+                                    <Icon name="shield-check" className="w-3.5 h-3.5" />
+                                    <span>Terverifikasi Resmi</span>
+                                </div>
+                            </div>
+
+                            {/* Pencarian & Filter Terstruktur */}
+                            <section className="mb-6 space-y-3">
+                                <div className="flex flex-col sm:flex-row gap-3">
+                                    {/* Search Bar Real-time */}
+                                    <div className="relative flex-1">
+                                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                            <Icon name="search" className="w-4 h-4" />
+                                        </div>
+                                        <input
+                                            type="text"
+                                            placeholder="Cari beasiswa, lomba, jadwal, atau pengumuman..."
+                                            className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 text-sm rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-unper-primary/20 focus:border-unper-primary dark:focus:border-emerald-500 transition-all"
+                                            value={searchQuery}
+                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                        />
+                                    </div>
+
+                                    {/* Filter Dropdown Fakultas / Unit */}
+                                    <div className="sm:w-64 shrink-0">
+                                        <select
+                                            className="w-full py-2.5 px-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-unper-primary/20 focus:border-unper-primary dark:focus:border-emerald-500 transition-all"
+                                            value={selectedFaculty}
+                                            onChange={(e) => setSelectedFaculty(e.target.value)}
+                                        >
+                                            <option value="Semua">Semua Fakultas / Unit</option>
+                                            <option value="Kemahasiswaan">Direktorat Kemahasiswaan</option>
+                                            <option value="Komputer">Fakultas Ilmu Komputer</option>
+                                            <option value="Career">Pusat Karir & Alumni</option>
+                                            <option value="BPTIK">BPTIK Pusat</option>
+                                            <option value="Keamanan">Logistik & Keamanan</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                {/* Filter Kategori Pills Horizontal */}
+                                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                                    {categories.map((cat) => (
+                                        <button
+                                            key={cat}
+                                            onClick={() => setSelectedCategory(cat)}
+                                            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border ${
+                                                selectedCategory === cat
+                                                    ? "bg-unper-primary text-white border-unper-primary shadow-sm"
+                                                    : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-unper-primary/40 dark:hover:border-emerald-500/40"
+                                            }`}
+                                        >
+                                            {cat}
+                                        </button>
+                                    ))}
+                                </div>
+                            </section>
+
+                            {/* Grid Utama: Daftar Pengumuman (Kiri) & Sidebar Ringkas (Kanan) */}
+                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-start">
+                                
+                                {/* Daftar Pengumuman */}
+                                <div className="lg:col-span-2 space-y-4">
+                                    <div className="flex items-center justify-between px-0.5">
+                                        <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                            Menampilkan <span className="text-slate-900 dark:text-white font-bold">{filteredAnnouncements.length}</span> pengumuman
+                                        </h2>
+                                        {(selectedCategory !== "Semua" || selectedFaculty !== "Semua" || searchQuery) && (
+                                            <button
+                                                onClick={() => { setSelectedCategory("Semua"); setSelectedFaculty("Semua"); setSearchQuery(""); }}
+                                                className="text-xs font-medium text-unper-primary dark:text-emerald-400 hover:underline"
+                                            >
+                                                Reset filter
+                                            </button>
+                                        )}
+                                    </div>
+
+                                    {filteredAnnouncements.length === 0 ? (
+                                        <div className="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center border border-slate-200 dark:border-slate-800">
+                                            <Icon name="search-x" className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
+                                            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">Tidak ada pengumuman yang cocok.</p>
+                                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Coba gunakan kata kunci atau kategori lain.</p>
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-4">
+                                            {filteredAnnouncements.map((item) => {
+                                                const isSaved = mySavedCalendar.some(c => c.id === item.id);
+                                                return (
+                                                    <article
+                                                        key={item.id}
+                                                        className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-unper-primary/40 dark:hover:border-emerald-600/50 transition-all shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col gap-3"
+                                                    >
+                                                        {/* Meta Atas: Kategori, Badge Verifikasi, Mendesak */}
+                                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                                            <div className="flex flex-wrap items-center gap-2">
+                                                                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                                                                    {item.category}
+                                                                </span>
+                                                                {item.isVerified && (
+                                                                    <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-md bg-unper-light dark:bg-emerald-950/60 text-unper-primary dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
+                                                                        <Icon name="badge-check" className="w-3.5 h-3.5" />
+                                                                        <span>{item.badgeText}</span>
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                            {item.isUrgent && (
+                                                                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/50 text-unper-accent dark:text-amber-400 border border-amber-200/70 dark:border-amber-800/60">
+                                                                    Mendesak
+                                                                </span>
+                                                            )}
+                                                        </div>
+
+                                                        {/* Judul & Ringkasan */}
+                                                        <div>
+                                                            <h3
+                                                                onClick={() => setSelectedDetail(item)}
+                                                                className="text-base font-bold text-slate-900 dark:text-white hover:text-unper-primary dark:hover:text-emerald-400 cursor-pointer transition-colors leading-snug"
+                                                            >
+                                                                {item.title}
+                                                            </h3>
+                                                            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed line-clamp-2">
+                                                                {item.summary}
+                                                            </p>
+                                                        </div>
+
+                                                        {/* Footer Kartu */}
+                                                        <div className="pt-3 mt-1 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                                                                <span className="flex items-center gap-1.5">
+                                                                    <Icon name="calendar-clock" className="w-3.5 h-3.5 text-unper-accent" />
+                                                                    Deadline: <strong className="text-slate-700 dark:text-slate-200">{item.deadline}</strong>
+                                                                </span>
+                                                                <span className="flex items-center gap-1.5">
+                                                                    <Icon name="map-pin" className="w-3.5 h-3.5 text-slate-400" />
+                                                                    <span className="truncate max-w-[200px] sm:max-w-[240px]">{item.location}</span>
+                                                                </span>
+                                                            </div>
+
+                                                            <div className="flex items-center gap-2 self-end sm:self-auto">
+                                                                <button
+                                                                    onClick={() => toggleSaveCalendar(item)}
+                                                                    className={`p-2 rounded-xl border transition-colors ${
+                                                                        isSaved
+                                                                            ? "bg-unper-light dark:bg-emerald-950/60 text-unper-primary dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                                                                            : "bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+                                                                    }`}
+                                                                    title={isSaved ? "Hapus dari Kalender Saya" : "Simpan ke Kalender Saya"}
+                                                                >
+                                                                    <Icon name="bookmark" className="w-4 h-4" />
+                                                                </button>
+                                                                <button
+                                                                    onClick={() => setSelectedDetail(item)}
+                                                                    className="px-3.5 py-2 bg-unper-primary hover:bg-unper-hover text-white text-xs font-semibold rounded-xl transition-colors"
+                                                                >
+                                                                    Detail Pengumuman
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </article>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Sidebar Ringkas (Desktop) / Section Rapi (Mobile) */}
+                                <aside className="space-y-5">
+                                    
+                                    {/* Widget 1: Tenggat Waktu Terdekat */}
+                                    <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
+                                        <div className="flex items-center justify-between mb-3.5">
+                                            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                                <Icon name="clock" className="w-4 h-4 text-unper-accent" />
+                                                Tenggat Waktu Terdekat
+                                            </h3>
+                                        </div>
+                                        <div className="space-y-2.5">
+                                            {MOCK_ANNOUNCEMENTS.filter(a => a.isUrgent).map(u => (
+                                                <button
+                                                    key={u.id}
+                                                    onClick={() => setSelectedDetail(u)}
+                                                    className="w-full text-left p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-unper-light/60 dark:hover:bg-emerald-950/40 border border-slate-100 dark:border-slate-800 transition-colors"
+                                                >
+                                                    <span className="text-[10px] font-bold text-unper-primary dark:text-emerald-400 uppercase tracking-wider">{u.category}</span>
+                                                    <h4 className="text-xs font-semibold text-slate-800 dark:text-slate-100 mt-0.5 line-clamp-1">{u.title}</h4>
+                                                    <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                                                        <span>Batas akhir</span>
+                                                        <span className="font-semibold text-unper-accent dark:text-amber-400">{u.deadline}</span>
+                                                    </div>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {/* Widget 2: Jaminan Anti-Hoaks */}
+                                    <div className="bg-unper-light/60 dark:bg-emerald-950/30 rounded-2xl p-5 border border-emerald-200/70 dark:border-emerald-800/50">
+                                        <div className="flex items-start gap-3">
+                                            <div className="p-2 rounded-xl bg-unper-primary text-white shrink-0">
+                                                <Icon name="shield-check" className="w-4 h-4" />
+                                            </div>
+                                            <div>
+                                                <h4 className="text-xs font-bold text-slate-900 dark:text-white mb-1">Jaminan Anti-Hoaks</h4>
+                                                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                                    Seluruh informasi di portal ini dipublikasikan langsung oleh admin resmi fakultas dan unit UNPER dengan tanda verifikasi.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Widget 3: Statistik Ringkas */}
+                                    <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
+                                        <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-3">Statistik Minggu Ini</h3>
+                                        <div className="space-y-2.5 text-xs">
+                                            <div className="flex justify-between items-center py-1.5 border-b border-slate-100 dark:border-slate-800">
+                                                <span className="text-slate-500 dark:text-slate-400">Pengumuman Aktif</span>
+                                                <span className="font-bold text-slate-900 dark:text-white">24 Info</span>
+                                            </div>
+                                            <div className="flex justify-between items-center py-1.5 border-b border-slate-100 dark:border-slate-800">
+                                                <span className="text-slate-500 dark:text-slate-400">Beasiswa Dibuka</span>
+                                                <span className="font-bold text-unper-primary dark:text-emerald-400">6 Program</span>
+                                            </div>
+                                            <div className="flex justify-between items-center py-1.5">
+                                                <span className="text-slate-500 dark:text-slate-400">Pengunjung Harian</span>
+                                                <span className="font-bold text-slate-900 dark:text-white">3.420 Mahasiswa</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </aside>
+                            </div>
+                        </main>
+                    ) : (
+                        /* TAB KALENDER SAYA */
+                        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1 w-full">
+                            <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Kalender & Agenda Saya</h1>
+                                    <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Daftar pengumuman dan tenggat waktu yang Anda simpan.</p>
+                                </div>
+                                <button
+                                    onClick={() => setActiveTab("home")}
+                                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-unper-primary dark:text-emerald-400 hover:underline self-start sm:self-auto"
+                                >
+                                    <Icon name="arrow-left" className="w-4 h-4" /> Kembali ke Beranda
+                                </button>
+                            </div>
+
+                            {mySavedCalendar.length === 0 ? (
+                                <div className="bg-white dark:bg-slate-900 rounded-2xl p-12 text-center border border-slate-200 dark:border-slate-800 max-w-md mx-auto">
+                                    <Icon name="calendar-x" className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
+                                    <h3 className="font-bold text-slate-900 dark:text-white text-sm mb-1">Belum Ada Agenda Disimpan</h3>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-5">
+                                        Klik ikon penanda (bookmark) pada pengumuman untuk menyimpannya di halaman ini.
+                                    </p>
+                                    <button
+                                        onClick={() => setActiveTab("home")}
+                                        className="px-4 py-2 bg-unper-primary hover:bg-unper-hover text-white rounded-xl text-xs font-semibold transition-colors"
+                                    >
+                                        Jelajahi Pengumuman
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                                    {mySavedCalendar.map(item => (
+                                        <div key={item.id} className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+                                            <div>
+                                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-unper-light dark:bg-emerald-950/60 text-unper-primary dark:text-emerald-300 uppercase mb-2.5 inline-block">
+                                                    {item.category}
+                                                </span>
+                                                <h3 className="font-bold text-slate-900 dark:text-white text-sm mb-3 leading-snug">{item.title}</h3>
+                                                <div className="text-xs text-slate-500 dark:text-slate-400 space-y-1.5 mb-5">
+                                                    <p className="flex items-center gap-1.5">
+                                                        <Icon name="calendar-clock" className="w-3.5 h-3.5 text-unper-accent" />
+                                                        Deadline: <strong className="text-slate-700 dark:text-slate-200">{item.deadline}</strong>
+                                                    </p>
+                                                    <p className="flex items-center gap-1.5">
+                                                        <Icon name="map-pin" className="w-3.5 h-3.5 text-slate-400" />
+                                                        {item.location}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                                                {item.linkCalendar ? (
+                                                    <a
+                                                        href={item.linkCalendar}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                        className="flex-1 text-center py-2 bg-unper-primary hover:bg-unper-hover text-white font-semibold rounded-xl text-xs transition-colors"
+                                                    >
+                                                        Sync Google Calendar
+                                                    </a>
+                                                ) : (
+                                                    <button
+                                                        onClick={() => setSelectedDetail(item)}
+                                                        className="flex-1 text-center py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold rounded-xl text-xs"
+                                                    >
+                                                        Lihat Detail
+                                                    </button>
+                                                )}
+                                                <button
+                                                    onClick={() => toggleSaveCalendar(item)}
+                                                    className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-xl border border-transparent hover:border-red-200 dark:hover:border-red-900/60 transition-colors"
+                                                    title="Hapus dari Kalender"
+                                                >
+                                                    <Icon name="trash-2" className="w-4 h-4" />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </main>
+                    )}
+
+                    {/* MODAL DETAIL PENGUMUMAN */}
+                    {selectedDetail && (
+                        <div className="fixed inset-0 z-50 bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" onClick={() => setSelectedDetail(null)}>
+                            <div
+                                className="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto custom-scrollbar shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col"
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                {/* Header Modal */}
+                                <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-4 sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md z-10">
+                                    <div>
+                                        <div className="flex flex-wrap items-center gap-2 mb-2">
+                                            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                                                {selectedDetail.category}
+                                            </span>
+                                            {selectedDetail.isVerified && (
+                                                <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-md bg-unper-light dark:bg-emerald-950/60 text-unper-primary dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
+                                                    <Icon name="badge-check" className="w-3.5 h-3.5" />
+                                                    <span>{selectedDetail.badgeText}</span>
+                                                </span>
+                                            )}
+                                        </div>
+                                        <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
+                                            {selectedDetail.title}
+                                        </h2>
+                                    </div>
+                                    <button
+                                        onClick={() => setSelectedDetail(null)}
+                                        className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors shrink-0"
+                                    >
+                                        <Icon name="x" className="w-5 h-5" />
+                                    </button>
+                                </div>
+
+                                {/* Body Modal */}
+                                <div className="p-5 sm:p-6 space-y-5">
+                                    {/* Metadata Grid */}
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 text-xs">
+                                        <div className="space-y-2">
+                                            <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                                                <Icon name="building-2" className="w-4 h-4 text-unper-primary dark:text-emerald-400 shrink-0" />
+                                                <span>Penyelenggara: <strong className="text-slate-900 dark:text-white">{selectedDetail.faculty}</strong></span>
+                                            </div>
+                                            <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                                                <Icon name="calendar-clock" className="w-4 h-4 text-unper-accent shrink-0" />
+                                                <span>Deadline: <strong className="text-unper-accent dark:text-amber-400">{selectedDetail.deadline}</strong></span>
+                                            </div>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                                                <Icon name="map-pin" className="w-4 h-4 text-unper-primary dark:text-emerald-400 shrink-0" />
+                                                <span>Lokasi: <strong className="text-slate-900 dark:text-white">{selectedDetail.location}</strong></span>
+                                            </div>
+                                            <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                                                <Icon name="eye" className="w-4 h-4 text-slate-400 shrink-0" />
+                                                <span>Dilihat: <strong className="text-slate-900 dark:text-white">{selectedDetail.views} kali</strong></span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Deskripsi Lengkap */}
+                                    <div>
+                                        <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-2">Rincian Pengumuman</h3>
+                                        <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+                                            {selectedDetail.description}
+                                        </div>
+                                    </div>
+
+                                    {/* Simulasi Lampiran PDF */}
+                                    <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40">
+                                        <h4 className="text-xs font-semibold text-slate-800 dark:text-slate-200 mb-2.5 flex items-center gap-1.5">
+                                            <Icon name="paperclip" className="w-3.5 h-3.5 text-slate-400" /> Lampiran Dokumen Resmi
+                                        </h4>
+                                        <div className="flex items-center justify-between gap-3 p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
+                                            <div className="flex items-center gap-2.5 min-w-0">
+                                                <Icon name="file-text" className="w-4 h-4 text-unper-primary dark:text-emerald-400 shrink-0" />
+                                                <span className="font-medium text-slate-700 dark:text-slate-200 truncate">Panduan_Pendaftaran_Resmi_2026.pdf</span>
+                                            </div>
+                                            <button
+                                                onClick={() => triggerToast("Mengunduh Panduan_Pendaftaran_Resmi_2026.pdf...")}
+                                                className="text-unper-primary dark:text-emerald-400 font-semibold hover:underline shrink-0"
+                                            >
+                                                Unduh PDF
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Footer Modal */}
+                                <div className="p-5 sm:p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 flex flex-wrap items-center justify-between gap-3 rounded-b-3xl">
+                                    <button
+                                        onClick={() => toggleSaveCalendar(selectedDetail)}
+                                        className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 border transition-colors ${
+                                            mySavedCalendar.some(c => c.id === selectedDetail.id)
+                                                ? "bg-unper-light dark:bg-emerald-950/60 text-unper-primary dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                                                : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
+                                        }`}
+                                    >
+                                        <Icon name="bookmark" className="w-4 h-4" />
+                                        <span>{mySavedCalendar.some(c => c.id === selectedDetail.id) ? "Tersimpan" : "Simpan Pengumuman"}</span>
+                                    </button>
+
+                                    {selectedDetail.linkCalendar && (
+                                        <a
+                                            href={selectedDetail.linkCalendar}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="px-4 py-2.5 bg-unper-primary hover:bg-unper-hover text-white font-semibold rounded-xl text-xs transition-colors flex items-center gap-2"
+                                        >
+                                            <Icon name="calendar-plus" className="w-4 h-4" />
+                                            <span>Add to Google Calendar</span>
+                                        </a>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* FOOTER */}
+                    <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 mt-auto text-xs text-slate-500 dark:text-slate-400">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <div className="flex items-center gap-2">
+                                <div className="w-5 h-5 rounded-md bg-unper-primary text-white flex items-center justify-center">
+                                    <Icon name="graduation-cap" className="w-3 h-3" />
+                                </div>
+                                <span className="font-semibold text-slate-800 dark:text-slate-200">InfoKampus UNPER</span>
+                                <span>&copy; 2026</span>
+                            </div>
+                            <div className="flex items-center gap-4">
+                                <a href="#" className="hover:text-unper-primary dark:hover:text-emerald-400 transition-colors">Bantuan & FAQ</a>
+                                <a href="#" className="hover:text-unper-primary dark:hover:text-emerald-400 transition-colors">Panduan Verifikasi</a>
+                                <a href="#" className="hover:text-unper-primary dark:hover:text-emerald-400 transition-colors">Kontak Admin</a>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        }
+
+        // Render React App
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
